@@ -1,8 +1,11 @@
 from collections.abc import Sequence
 from typing import Annotated
 
+from dependencies import PermissionServiceDep, RoleServiceDep
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
+from model.roles import Role, RoleBase
+from model.users import UserDB
 
 from api.middlewares.protected import protected
 from api.model.roles import (
@@ -13,9 +16,6 @@ from api.model.roles import (
     GetRolesResponse,
 )
 from api.model.users import GetUsersResponse
-from dependencies import PermissionServiceDep, RoleServiceDep
-from model.roles import Role, RoleBase
-from model.users import UserDB
 
 router = APIRouter(tags=["Roles"], dependencies=[Depends(HTTPBearer())])
 
@@ -53,7 +53,9 @@ def update_role(role_id: int, req: CreateRoleRequest, service: RoleServiceDep) -
     existing = service.get_role_by_name(req.name)
     if existing and existing.id != role_id:
         raise HTTPException(status_code=409, detail="Role already exists")
-    res = service.update_role(role_id, RoleBase(name=req.name, description=req.description))
+    res = service.update_role(
+        role_id, RoleBase(name=req.name, description=req.description)
+    )
     if not res:
         raise HTTPException(status_code=404, detail="Role not found")
     return res
@@ -68,7 +70,10 @@ def delete_role(role_id: int, service: RoleServiceDep) -> DeleteRoleResponse:
     return DeleteRoleResponse(msg="Rol borrado con éxito")
 
 
-@router.post("/role/{role_id}/permission/{permission_id}", response_model=GetRoleResponseWithPermissions)
+@router.post(
+    "/role/{role_id}/permission/{permission_id}",
+    response_model=GetRoleResponseWithPermissions,
+)
 @protected
 def add_permission_to_role(
     role_id: int,
@@ -85,7 +90,10 @@ def add_permission_to_role(
     return service.add_permission(role, permission)
 
 
-@router.delete("/role/{role_id}/permission/{permission_id}", response_model=GetRoleResponseWithPermissions)
+@router.delete(
+    "/role/{role_id}/permission/{permission_id}",
+    response_model=GetRoleResponseWithPermissions,
+)
 @protected
 def remove_permission_from_role(
     role_id: int,

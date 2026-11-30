@@ -2,9 +2,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import Query
-
 from dependencies import BugRepositoryDep
+from fastapi import Query
 from model.bugs import BugBase, BugReport
 
 

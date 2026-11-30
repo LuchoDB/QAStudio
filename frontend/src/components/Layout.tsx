@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 
-// Marco principal inspirado en QINTIQA: navbar blanca limpia + tarjetas glass pastel.
+
 export function Layout() {
   const { user, permissions, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)

@@ -13,3 +13,5 @@ class CounterMW:
         process_time = (time.perf_counter() - start_time) * 1000000
         logger.info(f"process time {process_time:.3f} ms")
         return response
+
+#Con esto medimos el tiempo que tarda en procesarse una peticion
