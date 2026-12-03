@@ -14,7 +14,7 @@ interface RequestOptions {
   body?: unknown
 }
 
-// Qué hacer cuando el token deja de servir. Lo define AuthContext (paso 9).
+// Qué hacer cuando el token deja de servir. Lo define AuthContext.
 let onUnauthorized = () => {}
 
 export function setUnauthorizedHandler(handler: () => void) {

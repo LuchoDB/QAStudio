@@ -72,7 +72,9 @@ def seed_catalog_and_roles(session: Session) -> None:
             )
             session.add(role)
         else:
-            current_perm_names = {p.name for p in role.permissions}
+            current_perm_names = {
+                p.name for p in role.permissions
+            }  # Y si agregamos un permiso extra a un rol quedara intacto para el siguiente reinicio
             for p_name in perm_names:
                 if p_name not in current_perm_names:
                     role.permissions.append(existing_perms[p_name])

@@ -1,8 +1,10 @@
 from collections.abc import Sequence
 from typing import Annotated
 
+from dependencies import CurrentUserIdDep, RoleServiceDep, UserServiceDep
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
+from model.users import User, UserDB
 
 from api.middlewares.protected import protected
 from api.model.users import (
@@ -12,8 +14,6 @@ from api.model.users import (
     GetUserResponseWithCountry,
     GetUsersResponse,
 )
-from dependencies import CurrentUserIdDep, RoleServiceDep, UserServiceDep
-from model.users import User, UserDB
 
 router = APIRouter(tags=["Users"], dependencies=[Depends(HTTPBearer())])
 
@@ -44,7 +44,9 @@ def permission_check(p: str):
 @protected
 def create_user(req: CreateUserRequest, service: UserServiceDep) -> UserDB:
     if len(req.password) < 4:
-        raise HTTPException(status_code=422, detail="Password must have at least 4 characters")
+        raise HTTPException(
+            status_code=422, detail="Password must have at least 4 characters"
+        )
     if service.get_user_by_email(req.email):
         raise HTTPException(status_code=400, detail="Email already registered")
     user = User(
@@ -133,7 +135,9 @@ def delete_user(user_id: int, service: UserServiceDep) -> DeleteUserResponse:
     dependencies=[Depends(permission_check("update_users"))],
 )
 @protected
-def update_user(user_id: int, req: CreateUserRequest, service: UserServiceDep) -> UserDB | None:
+def update_user(
+    user_id: int, req: CreateUserRequest, service: UserServiceDep
+) -> UserDB | None:
     user = User(
         name=req.name,
         email=req.email,

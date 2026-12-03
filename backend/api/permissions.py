@@ -1,8 +1,10 @@
 from collections.abc import Sequence
 from typing import Annotated
 
+from dependencies import PermissionServiceDep
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
+from model.roles import Permission, PermissionBase
 
 from api.middlewares.protected import protected
 from api.model.permissions import (
@@ -12,18 +14,20 @@ from api.model.permissions import (
     GetPermissionResponse,
     GetPermissionsResponse,
 )
-from dependencies import PermissionServiceDep
-from model.roles import Permission, PermissionBase
 
 router = APIRouter(tags=["Permissions"], dependencies=[Depends(HTTPBearer())])
 
 
 @router.post("/permission", response_model=CreatePermissionResponse, status_code=201)
 @protected
-def create_permission(req: CreatePermissionRequest, service: PermissionServiceDep) -> Permission:
+def create_permission(
+    req: CreatePermissionRequest, service: PermissionServiceDep
+) -> Permission:
     if service.get_permission_by_name(req.name):
         raise HTTPException(status_code=409, detail="Permission already exists")
-    return service.create_permission(PermissionBase(name=req.name, description=req.description))
+    return service.create_permission(
+        PermissionBase(name=req.name, description=req.description)
+    )
 
 
 @router.get("/permission", response_model=Sequence[GetPermissionsResponse])
@@ -38,7 +42,9 @@ def get_permissions(
 
 @router.get("/permission/{permission_id}", response_model=GetPermissionResponse)
 @protected
-def get_permission_by_id(permission_id: int, service: PermissionServiceDep) -> Permission:
+def get_permission_by_id(
+    permission_id: int, service: PermissionServiceDep
+) -> Permission:
     permission = service.get_permission_by_id(permission_id)
     if not permission:
         raise HTTPException(status_code=404, detail="Permission not found")
@@ -66,7 +72,9 @@ def update_permission(
 
 @router.delete("/permission/{permission_id}", response_model=DeletePermissionResponse)
 @protected
-def delete_permission(permission_id: int, service: PermissionServiceDep) -> DeletePermissionResponse:
+def delete_permission(
+    permission_id: int, service: PermissionServiceDep
+) -> DeletePermissionResponse:
     if not service.get_permission_by_id(permission_id):
         raise HTTPException(status_code=404, detail="Permission not found")
     service.delete_permission(permission_id)

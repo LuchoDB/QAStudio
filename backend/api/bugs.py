@@ -1,8 +1,10 @@
 from collections.abc import Sequence
 from typing import Annotated
 
+from dependencies import BugServiceDep, CurrentUserIdDep
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
+from model.bugs import BugBase, BugReport
 
 from api.middlewares.protected import protected
 from api.model.bugs import (
@@ -13,8 +15,6 @@ from api.model.bugs import (
     GetBugsResponse,
 )
 from api.users import permission_check
-from dependencies import BugServiceDep, CurrentUserIdDep
-from model.bugs import BugBase, BugReport
 
 router = APIRouter(tags=["Bugs"], dependencies=[Depends(HTTPBearer())])
 
