@@ -104,3 +104,77 @@ def test_update_and_delete_bug_permissions(
 
     not_found = client.get(f"/bug/{bug_id}", headers=auth_headers)
     assert not_found.status_code == 404
+
+
+def test_upload_bug_screenshot_and_attach(
+    client: TestClient,
+    auth_headers_regular: dict,
+):
+    from pathlib import Path
+
+    # Sin token -> 401
+    unauth = client.post(
+        "/bug/screenshot",
+        files={"file": ("cap.png", b"\x89PNG\r\n\x1a\nfake", "image/png")},
+    )
+    assert unauth.status_code == 401
+
+    # Formato no permitido -> 400
+    bad_type = client.post(
+        "/bug/screenshot",
+        headers=auth_headers_regular,
+        files={"file": ("nota.txt", b"hola", "text/plain")},
+    )
+    assert bad_type.status_code == 400
+
+    # Archivo vacío -> 400
+    empty_file = client.post(
+        "/bug/screenshot",
+        headers=auth_headers_regular,
+        files={"file": ("vacio.png", b"", "image/png")},
+    )
+    assert empty_file.status_code == 400
+
+    # Subida válida PNG -> 201 y se sirve desde /uploads/screenshots/...
+    png_bytes = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+    upload_res = client.post(
+        "/bug/screenshot",
+        headers=auth_headers_regular,
+        files={"file": ("captura.png", png_bytes, "image/png")},
+    )
+    assert upload_res.status_code == 201
+    screenshot_url = upload_res.json()["screenshot_url"]
+    assert screenshot_url.startswith("/uploads/screenshots/")
+    assert screenshot_url.endswith(".png")
+
+    try:
+        # Verificar que el archivo estático es accesible por HTTP
+        static_res = client.get(screenshot_url)
+        assert static_res.status_code == 200
+        assert static_res.content == png_bytes
+
+        # Crear bug adjuntando la captura y verificar que vuelva en el detalle
+        created = client.post(
+            "/bug",
+            headers=auth_headers_regular,
+            json={
+                "title": "Error visual en modal de pago",
+                "description": "Adjunto captura del botón cortado.",
+                "project": "E-Commerce Web",
+                "module": "Checkout",
+                "severity": 3,
+                "is_resolved": False,
+                "screenshot_url": screenshot_url,
+            },
+        )
+        assert created.status_code == 201
+        bug_id = created.json()["id"]
+
+        detail = client.get(f"/bug/{bug_id}", headers=auth_headers_regular)
+        assert detail.status_code == 200
+        assert detail.json()["screenshot_url"] == screenshot_url
+    finally:
+        # Limpiar el archivo temporal de prueba del disco
+        file_path = Path(__file__).resolve().parents[2] / screenshot_url.lstrip("/")
+        if file_path.exists():
+            file_path.unlink()

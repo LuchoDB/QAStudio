@@ -26,15 +26,16 @@ else:
 
 def create_db_and_tables() -> None:
     SQLModel.metadata.create_all(engine)
-    with engine.begin() as conn:
-        try:
-            conn.execute(
-                text(
-                    "ALTER TABLE bugreport ADD COLUMN project VARCHAR NOT NULL DEFAULT 'E-Commerce Web'"
-                )
-            )
-        except Exception:
-            pass
+    migrations = [
+        "ALTER TABLE bugreport ADD COLUMN project VARCHAR NOT NULL DEFAULT 'E-Commerce Web'",
+        "ALTER TABLE bugreport ADD COLUMN screenshot_url VARCHAR",
+    ]
+    for stmt in migrations:
+        with engine.begin() as conn:
+            try:
+                conn.execute(text(stmt))
+            except Exception:
+                pass
 
 
 def get_session():

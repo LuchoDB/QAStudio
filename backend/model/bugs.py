@@ -14,6 +14,7 @@ class BugBase(SQLModel):
     module: str = Field(index=True)
     severity: int = Field(ge=1, le=5, default=3)
     is_resolved: bool = Field(default=False)
+    screenshot_url: str | None = Field(default=None)
     reporter_id: int | None = Field(default=None, foreign_key="userdb.id")
 
 

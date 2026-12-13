@@ -465,7 +465,19 @@ export function BugsPage() {
             {displayedBugs.map((bug) => (
               <tr key={bug.id}>
                 <td>#{bug.id}</td>
-                <td>{bug.title}</td>
+                <td>
+                  <span className="bug-title-cell">
+                    {bug.title}
+                    {bug.screenshot_url && (
+                      <span
+                        className="screenshot-badge"
+                        title="Incluye captura de pantalla"
+                      >
+                        Captura
+                      </span>
+                    )}
+                  </span>
+                </td>
                 <td>
                   <span className="project-pill">{getBugProject(bug)}</span>
                 </td>

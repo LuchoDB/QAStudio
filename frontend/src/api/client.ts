@@ -1,4 +1,10 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+
+export function resolveAssetUrl(path?: string | null): string | null {
+  if (!path) return null
+  if (path.startsWith('http://') || path.startsWith('https://')) return path
+  return `${API_URL}${path}`
+}
 
 // Un error con el código HTTP: cada pantalla decide qué hacer (401, 403...).
 export class ApiError extends Error {
@@ -43,7 +49,10 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const token = localStorage.getItem('token')
   const headers: Record<string, string> = {}
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const isFormData = options.body instanceof FormData
+  if (options.body !== undefined && !isFormData) {
+    headers['Content-Type'] = 'application/json'
+  }
   if (token) headers.Authorization = `Bearer ${token}`
 
   let response: Response
@@ -51,9 +60,12 @@ export async function apiFetch<T>(
     response = await fetch(`${API_URL}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined
-        ? undefined
-        : JSON.stringify(options.body),
+      body:
+        options.body === undefined
+          ? undefined
+          : isFormData
+            ? (options.body as FormData)
+            : JSON.stringify(options.body),
     })
   } catch {
     // fetch solo falla si no hubo respuesta: la API está apagada, o respondió

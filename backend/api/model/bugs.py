@@ -11,10 +11,15 @@ class CreateBugRequest(SQLModel):
     module: str
     severity: int = Field(default=3, ge=1, le=5)
     is_resolved: bool = False
+    screenshot_url: str | None = None
 
 
 class CreateBugResponse(SQLModel):
     id: int
+
+
+class UploadScreenshotResponse(SQLModel):
+    screenshot_url: str
 
 
 class GetBugsResponse(SQLModel):
@@ -24,6 +29,7 @@ class GetBugsResponse(SQLModel):
     module: str
     severity: int
     is_resolved: bool
+    screenshot_url: str | None = None
     reporter_id: int | None = None
 
 

@@ -27,6 +27,7 @@ class BugRepository:
             module=bug_base.module,
             severity=bug_base.severity,
             is_resolved=bug_base.is_resolved,
+            screenshot_url=bug_base.screenshot_url,
             reporter_id=bug_base.reporter_id,
         )
         self.session.add(bug)
@@ -57,6 +58,7 @@ class BugRepository:
             bug_db.module = bug_base.module
             bug_db.severity = bug_base.severity
             bug_db.is_resolved = bug_base.is_resolved
+            bug_db.screenshot_url = bug_base.screenshot_url
             self.session.add(bug_db)
             self.session.commit()
             self.session.refresh(bug_db)

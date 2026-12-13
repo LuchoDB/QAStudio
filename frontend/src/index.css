@@ -1514,3 +1514,115 @@ th {
   font-size: 0.77rem;
   font-weight: 700;
 }
+
+/* ============================================================
+   CAPTURAS DE PANTALLA EN BUGS (Upload + Preview + Detail)
+   ============================================================ */
+.screenshot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.screenshot-field-label {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #1e293b;
+}
+
+.screenshot-upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1.15rem;
+  background: rgba(248, 250, 252, 0.9);
+  border: 1.5px dashed #c084fc;
+  border-radius: 14px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.screenshot-upload-box:hover {
+  border-color: #7c3aed;
+  background: #faf5ff;
+}
+
+.screenshot-hint {
+  font-size: 0.82rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.screenshot-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(19, 15, 50, 0.05);
+}
+
+.screenshot-preview-img {
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.screenshot-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.screenshot-detail-section {
+  margin-top: 1.5rem;
+}
+
+.screenshot-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.screenshot-detail-header h2 {
+  margin: 0 !important;
+}
+
+.screenshot-detail-link {
+  display: block;
+}
+
+.screenshot-detail-img {
+  display: block;
+  max-width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  box-shadow: 0 10px 28px rgba(19, 15, 50, 0.07);
+}
+
+.bug-title-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.screenshot-badge {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}

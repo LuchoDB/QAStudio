@@ -78,13 +78,14 @@ export function addStoredProject(name: string): string[] {
   return updated
 }
 
-export interface BugSummary { // GET /bug: lista liviana con proyecto y reporter_id
+export interface BugSummary { // GET /bug: lista liviana con proyecto, captura y reporter_id
   id: number
   title: string
   project?: string
   module: string
   severity: number
   is_resolved: boolean
+  screenshot_url?: string | null
   reporter_id?: number | null
 }
 
@@ -101,6 +102,11 @@ export interface BugPayload { // body de POST /bug y PATCH /bug/{id}
   module: string
   severity: number
   is_resolved: boolean
+  screenshot_url?: string | null
+}
+
+export interface UploadScreenshotResponse { // POST /bug/screenshot
+  screenshot_url: string
 }
 
 export interface CreatedResponse { // POST y PATCH: {"id": 7}

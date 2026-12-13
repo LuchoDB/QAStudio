@@ -1,7 +1,13 @@
-import { useState } from 'react'
-import type { SubmitEvent } from 'react'
+import { useRef, useState } from 'react'
+import type { ChangeEvent, ClipboardEvent, SubmitEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { createBug, getBug, updateBug } from '../api/bugs'
+import {
+  createBug,
+  getBug,
+  updateBug,
+  uploadBugScreenshot,
+} from '../api/bugs'
+import { resolveAssetUrl } from '../api/client'
 import {
   addStoredProject,
   getStoredProjects,
@@ -39,9 +45,48 @@ function BugForm({ bug }: { bug?: BugDetail }) {
   const [severity, setSeverity] = useState(bug ? String(bug.severity) : '3')
   const [description, setDescription] = useState(bug?.description ?? '')
   const [isResolved, setIsResolved] = useState(bug?.is_resolved ?? false)
+  const [screenshotUrl, setScreenshotUrl] = useState<string | null>(
+    bug?.screenshot_url ?? null,
+  )
+  const [uploadingImage, setUploadingImage] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const projectOptions = [...new Set([...getStoredProjects(), ...projects, project])]
+
+  async function processScreenshotFile(file: File) {
+    setError(null)
+    setUploadingImage(true)
+    try {
+      const res = await uploadBugScreenshot(file)
+      setScreenshotUrl(res.screenshot_url)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setUploadingImage(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (file) void processScreenshotFile(file)
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLFormElement>) {
+    const items = event.clipboardData?.items
+    if (!items) return
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile()
+        if (file) {
+          event.preventDefault()
+          void processScreenshotFile(file)
+          break
+        }
+      }
+    }
+  }
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
@@ -54,6 +99,7 @@ function BugForm({ bug }: { bug?: BugDetail }) {
       severity: Number(severity),
       description,
       is_resolved: isResolved,
+      screenshot_url: screenshotUrl,
     }
     try {
       if (bug) {
@@ -68,10 +114,16 @@ function BugForm({ bug }: { bug?: BugDetail }) {
     }
   }
 
+  const previewSrc = resolveAssetUrl(screenshotUrl)
+
   return (
     <div className="page-card">
       <h1>{bug ? `Editar Bug #${bug.id}` : 'Reportar nuevo bug'}</h1>
-      <form onSubmit={handleSubmit} className="form-stack">
+      <form
+        onSubmit={handleSubmit}
+        onPaste={handlePaste}
+        className="form-stack"
+      >
         <label>
           Proyecto auditado
           <select
@@ -126,6 +178,54 @@ function BugForm({ bug }: { bug?: BugDetail }) {
             required
           />
         </label>
+
+        <div className="screenshot-field">
+          <span className="screenshot-field-label">
+            Captura de pantalla (opcional · PNG, JPG, WEBP o GIF · máx. 5 MB)
+          </span>
+          <div className="screenshot-upload-box">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={handleFileChange}
+              disabled={uploadingImage}
+            />
+            <span className="screenshot-hint">
+              {uploadingImage
+                ? 'Subiendo captura…'
+                : 'Seleccioná una imagen o pegala directo con Ctrl + V'}
+            </span>
+          </div>
+
+          {previewSrc && (
+            <div className="screenshot-preview-card">
+              <img
+                src={previewSrc}
+                alt="Vista previa de captura del bug"
+                className="screenshot-preview-img"
+              />
+              <div className="screenshot-preview-actions">
+                <a
+                  href={previewSrc}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary"
+                >
+                  Abrir imagen completa
+                </a>
+                <button
+                  type="button"
+                  className="btn-danger"
+                  onClick={() => setScreenshotUrl(null)}
+                >
+                  Quitar captura
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
         <label className="checkbox-label">
           <input
             type="checkbox"
@@ -137,8 +237,12 @@ function BugForm({ bug }: { bug?: BugDetail }) {
 
         <ErrorMessage message={error} />
         <div className="form-actions">
-          <button type="submit" className="btn-primary">
-            Guardar
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={uploadingImage}
+          >
+            {uploadingImage ? 'Subiendo captura…' : 'Guardar'}
           </button>
           <Link
             to={bug ? `/bugs/${bug.id}` : '/bugs'}

@@ -1,8 +1,10 @@
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Annotated
+from uuid import uuid4
 
 from dependencies import BugServiceDep, CurrentUserIdDep
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.security import HTTPBearer
 from model.bugs import BugBase, BugReport
 
@@ -13,10 +15,52 @@ from api.model.bugs import (
     DeleteBugResponse,
     GetBugDetailResponse,
     GetBugsResponse,
+    UploadScreenshotResponse,
 )
 from api.users import permission_check
 
 router = APIRouter(tags=["Bugs"], dependencies=[Depends(HTTPBearer())])
+
+SCREENSHOTS_DIR = Path(__file__).resolve().parent.parent / "uploads" / "screenshots"
+ALLOWED_IMAGE_TYPES = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+}
+MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+@router.post(
+    "/bug/screenshot",
+    response_model=UploadScreenshotResponse,
+    status_code=201,
+    dependencies=[Depends(permission_check("write_bugs"))],
+)
+@protected
+async def upload_bug_screenshot(
+    file: UploadFile = File(...),
+) -> UploadScreenshotResponse:
+    content_type = (file.content_type or "").lower()
+    if content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Formato de imagen no válido. Permitidos: PNG, JPG, WEBP o GIF.",
+        )
+
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="El archivo está vacío.")
+    if len(data) > MAX_SCREENSHOT_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail="La captura supera el tamaño máximo permitido de 5 MB.",
+        )
+
+    SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid4().hex}{ALLOWED_IMAGE_TYPES[content_type]}"
+    (SCREENSHOTS_DIR / filename).write_bytes(data)
+    return UploadScreenshotResponse(screenshot_url=f"/uploads/screenshots/{filename}")
 
 
 @router.post(
@@ -38,6 +82,7 @@ def create_bug(
         module=req.module,
         severity=req.severity,
         is_resolved=req.is_resolved,
+        screenshot_url=req.screenshot_url,
         reporter_id=me_id,
     )
     return service.create_bug(bug)
@@ -104,6 +149,7 @@ def update_bug(bug_id: int, req: CreateBugRequest, service: BugServiceDep) -> Bu
         module=req.module,
         severity=req.severity,
         is_resolved=req.is_resolved,
+        screenshot_url=req.screenshot_url,
     )
     res = service.update_bug(bug_id, bug)
     if not res:

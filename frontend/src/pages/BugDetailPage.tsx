@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { getBug } from '../api/bugs'
+import { resolveAssetUrl } from '../api/client'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { useAuth } from '../context/useAuth'
 import { useFetch } from '../hooks/useFetch'
@@ -11,6 +12,8 @@ export function BugDetailPage() {
 
   if (loading) return <p className="status-text">Cargando…</p>
   if (error || !bug) return <ErrorMessage message={error} />
+
+  const screenshotSrc = resolveAssetUrl(bug.screenshot_url)
 
   return (
     <div className="page-card">
@@ -63,6 +66,34 @@ export function BugDetailPage() {
 
       <h2>Descripción técnica</h2>
       <p className="description-box">{bug.description}</p>
+
+      {screenshotSrc && (
+        <section className="screenshot-detail-section">
+          <div className="screenshot-detail-header">
+            <h2>Captura de pantalla adjunta</h2>
+            <a
+              href={screenshotSrc}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-secondary"
+            >
+              Ver tamaño completo
+            </a>
+          </div>
+          <a
+            href={screenshotSrc}
+            target="_blank"
+            rel="noreferrer"
+            className="screenshot-detail-link"
+          >
+            <img
+              src={screenshotSrc}
+              alt={`Captura del bug #${bug.id}`}
+              className="screenshot-detail-img"
+            />
+          </a>
+        </section>
+      )}
     </div>
   )
 }

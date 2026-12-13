@@ -5,6 +5,7 @@ import type {
   BugSummary,
   CreatedResponse,
   MessageResponse,
+  UploadScreenshotResponse,
 } from './types'
 
 export const getBugs = (offset: number, limit: number) =>
@@ -17,6 +18,15 @@ export const searchBugs = (title: string) =>
 
 export const getCriticalBugs = () =>
   apiFetch<BugSummary[]>('/bug/filter/critical')
+
+export const uploadBugScreenshot = (file: File) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  return apiFetch<UploadScreenshotResponse>('/bug/screenshot', {
+    method: 'POST',
+    body: formData,
+  })
+}
 
 export const createBug = (bug: BugPayload) =>
   apiFetch<CreatedResponse>('/bug', { method: 'POST', body: bug })

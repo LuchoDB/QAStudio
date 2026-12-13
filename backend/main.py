@@ -1,9 +1,11 @@
-from fastapi.responses import RedirectResponse
 from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
 from api import bugs, login, permissions, roles, users
@@ -45,6 +47,10 @@ app.include_router(login.router)
 app.include_router(roles.router)
 app.include_router(permissions.router)
 app.include_router(bugs.router)
+
+UPLOADS_DIR = Path(__file__).resolve().parent / "uploads"
+(UPLOADS_DIR / "screenshots").mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 @app.get("/", include_in_schema=False)
 def raiz():  # pragma: no cover
