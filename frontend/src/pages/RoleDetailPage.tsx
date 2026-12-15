@@ -79,7 +79,7 @@ export function RoleDetailPage() {
         {role.permissions.length === 0 && <li>Sin permisos asignados.</li>}
       </ul>
 
-      {available.length > 0 && (
+      {isAdmin && available.length > 0 && (
         <div className="assign-bar">
           <select
             value={selectedPermission}

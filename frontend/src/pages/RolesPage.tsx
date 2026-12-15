@@ -43,22 +43,24 @@ export function RolesPage() {
     <div className="page-card">
       <h1>Roles</h1>
 
-      <form onSubmit={handleCreate} className="filter-bar">
-        <input
-          placeholder="Nombre del nuevo rol (ej. QA_LEAD)"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          placeholder="Descripción (opcional)"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <button type="submit" className="btn-primary">
-          + Crear rol
-        </button>
-      </form>
+      {isAdmin && (
+        <form onSubmit={handleCreate} className="filter-bar">
+          <input
+            placeholder="Nombre del nuevo rol (ej. QA_LEAD)"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          <input
+            placeholder="Descripción (opcional)"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <button type="submit" className="btn-primary">
+            + Crear rol
+          </button>
+        </form>
+      )}
 
       <ErrorMessage message={error ?? actionError} />
       {loading && <p className="status-text">Cargando…</p>}

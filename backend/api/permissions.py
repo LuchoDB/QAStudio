@@ -19,7 +19,12 @@ from api.users import role_check
 router = APIRouter(tags=["Permissions"], dependencies=[Depends(HTTPBearer())])
 
 
-@router.post("/permission", response_model=CreatePermissionResponse, status_code=201)
+@router.post(
+    "/permission",
+    response_model=CreatePermissionResponse,
+    status_code=201,
+    dependencies=[Depends(role_check(ADMIN_ROLE))],
+)
 @protected
 def create_permission(
     req: CreatePermissionRequest, service: PermissionServiceDep

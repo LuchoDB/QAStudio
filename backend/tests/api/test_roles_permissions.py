@@ -48,6 +48,24 @@ def test_only_admin_can_delete_or_remove_permissions(
     auth_headers: dict,
     auth_headers_regular: dict,
 ):
+    # TESTER NO puede crear un permiso -> 403
+    tester_create_perm = client.post(
+        "/permission",
+        headers=auth_headers_regular,
+        json={"name": "tester_perm", "description": "No permitido"},
+    )
+    assert tester_create_perm.status_code == 403
+    assert "ADMIN" in tester_create_perm.json()["detail"]
+
+    # TESTER NO puede crear un rol -> 403
+    tester_create_role = client.post(
+        "/role",
+        headers=auth_headers_regular,
+        json={"name": "TESTER_ROLE_NEW", "description": "No permitido"},
+    )
+    assert tester_create_role.status_code == 403
+    assert "ADMIN" in tester_create_role.json()["detail"]
+
     perm_res = client.post(
         "/permission",
         headers=auth_headers,
@@ -63,6 +81,14 @@ def test_only_admin_can_delete_or_remove_permissions(
     )
     assert role_res.status_code == 201
     role_id = role_res.json()["id"]
+
+    # TESTER NO puede asignar un permiso a un rol -> 403
+    tester_assign = client.post(
+        f"/role/{role_id}/permission/{perm_id}",
+        headers=auth_headers_regular,
+    )
+    assert tester_assign.status_code == 403
+    assert "ADMIN" in tester_assign.json()["detail"]
 
     assign_res = client.post(
         f"/role/{role_id}/permission/{perm_id}",

@@ -21,7 +21,12 @@ from api.users import role_check
 router = APIRouter(tags=["Roles"], dependencies=[Depends(HTTPBearer())])
 
 
-@router.post("/role", response_model=CreateRoleResponse, status_code=201)
+@router.post(
+    "/role",
+    response_model=CreateRoleResponse,
+    status_code=201,
+    dependencies=[Depends(role_check(ADMIN_ROLE))],
+)
 @protected
 def create_role(req: CreateRoleRequest, service: RoleServiceDep) -> Role:
     if service.get_role_by_name(req.name):
@@ -78,6 +83,7 @@ def delete_role(role_id: int, service: RoleServiceDep) -> DeleteRoleResponse:
 @router.post(
     "/role/{role_id}/permission/{permission_id}",
     response_model=GetRoleResponseWithPermissions,
+    dependencies=[Depends(role_check(ADMIN_ROLE))],
 )
 @protected
 def add_permission_to_role(

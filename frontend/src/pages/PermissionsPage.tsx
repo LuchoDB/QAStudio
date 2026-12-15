@@ -76,35 +76,37 @@ export function PermissionsPage() {
     <div className="page-card">
       <h1>Permisos</h1>
 
-      <form onSubmit={handleSubmit} className="filter-bar">
-        <input
-          placeholder="Nombre del permiso (ej. export_bugs)"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          placeholder="Descripción"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <button type="submit" className="btn-primary">
-          {editingId !== null ? 'Guardar cambios' : '+ Crear permiso'}
-        </button>
-        {editingId !== null && (
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              setEditingId(null)
-              setName('')
-              setDescription('')
-            }}
-          >
-            Cancelar
+      {(isAdmin || editingId !== null) && (
+        <form onSubmit={handleSubmit} className="filter-bar">
+          <input
+            placeholder="Nombre del permiso (ej. export_bugs)"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          <input
+            placeholder="Descripción"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <button type="submit" className="btn-primary">
+            {editingId !== null ? 'Guardar cambios' : '+ Crear permiso'}
           </button>
-        )}
-      </form>
+          {editingId !== null && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setEditingId(null)
+                setName('')
+                setDescription('')
+              }}
+            >
+              Cancelar
+            </button>
+          )}
+        </form>
+      )}
 
       <ErrorMessage message={error ?? actionError} />
       {loading && <p className="status-text">Cargando…</p>}
