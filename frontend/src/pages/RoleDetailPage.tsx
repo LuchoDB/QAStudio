@@ -13,7 +13,9 @@ import { useFetch } from '../hooks/useFetch'
 
 export function RoleDetailPage() {
   const roleId = Number(useParams().id)
-  const { refreshSession } = useAuth()
+  const { user, refreshSession, showAllButtons } = useAuth()
+  const isAdmin =
+    showAllButtons || (user?.roles.some((r) => r.name === 'ADMIN') ?? false)
   const [selectedPermission, setSelectedPermission] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
 
@@ -59,17 +61,19 @@ export function RoleDetailPage() {
         {role.permissions.map((permission) => (
           <li key={permission.id}>
             <span>{permission.name}</span>
-            <button
-              type="button"
-              className="btn-danger"
-              onClick={() =>
-                changePermissions(() =>
-                  removePermissionFromRole(role.id, permission.id),
-                )
-              }
-            >
-              Quitar
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                className="btn-danger"
+                onClick={() =>
+                  changePermissions(() =>
+                    removePermissionFromRole(role.id, permission.id),
+                  )
+                }
+              >
+                Quitar
+              </button>
+            )}
           </li>
         ))}
         {role.permissions.length === 0 && <li>Sin permisos asignados.</li>}

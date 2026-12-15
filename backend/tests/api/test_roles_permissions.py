@@ -41,3 +41,64 @@ def test_roles_and_permissions_crud_and_nm(client: TestClient, auth_headers: dic
     users_res = client.get(f"/role/{role_id}/user", headers=auth_headers)
     assert users_res.status_code == 200
     assert users_res.json() == []
+
+
+def test_only_admin_can_delete_or_remove_permissions(
+    client: TestClient,
+    auth_headers: dict,
+    auth_headers_regular: dict,
+):
+    perm_res = client.post(
+        "/permission",
+        headers=auth_headers,
+        json={"name": "temp_permission", "description": "Permiso temporal"},
+    )
+    assert perm_res.status_code == 201
+    perm_id = perm_res.json()["id"]
+
+    role_res = client.post(
+        "/role",
+        headers=auth_headers,
+        json={"name": "TEMP_ROLE", "description": "Rol temporal"},
+    )
+    assert role_res.status_code == 201
+    role_id = role_res.json()["id"]
+
+    assign_res = client.post(
+        f"/role/{role_id}/permission/{perm_id}",
+        headers=auth_headers,
+    )
+    assert assign_res.status_code == 200
+
+    # TESTER NO puede quitar permisos de un rol -> 403
+    tester_rem = client.delete(
+        f"/role/{role_id}/permission/{perm_id}",
+        headers=auth_headers_regular,
+    )
+    assert tester_rem.status_code == 403
+    assert "ADMIN" in tester_rem.json()["detail"]
+
+    # TESTER NO puede eliminar un permiso -> 403
+    tester_del = client.delete(
+        f"/permission/{perm_id}",
+        headers=auth_headers_regular,
+    )
+    assert tester_del.status_code == 403
+    assert "ADMIN" in tester_del.json()["detail"]
+
+    # ADMIN sí puede quitar el permiso del rol y eliminarlo
+    admin_rem = client.delete(
+        f"/role/{role_id}/permission/{perm_id}",
+        headers=auth_headers,
+    )
+    assert admin_rem.status_code == 200
+    assert admin_rem.json()["permissions"] == []
+
+    admin_del = client.delete(
+        f"/permission/{perm_id}",
+        headers=auth_headers,
+    )
+    assert admin_del.status_code == 200
+
+    not_found = client.get(f"/permission/{perm_id}", headers=auth_headers)
+    assert not_found.status_code == 404

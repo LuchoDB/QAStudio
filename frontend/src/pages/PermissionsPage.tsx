@@ -9,9 +9,13 @@ import {
 } from '../api/permissions'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { useAuth } from '../context/useAuth'
 import { useFetch } from '../hooks/useFetch'
 
 export function PermissionsPage() {
+  const { user, showAllButtons } = useAuth()
+  const isAdmin =
+    showAllButtons || (user?.roles.some((r) => r.name === 'ADMIN') ?? false)
   const { data: permissions, error, loading, reload } = useFetch(
     getPermissions,
     [],
@@ -129,10 +133,12 @@ export function PermissionsPage() {
                   >
                     Editar
                   </button>
-                  <ConfirmButton
-                    label="Borrar"
-                    onConfirm={() => handleDelete(perm.id)}
-                  />
+                  {isAdmin && (
+                    <ConfirmButton
+                      label="Borrar"
+                      onConfirm={() => handleDelete(perm.id)}
+                    />
+                  )}
                 </td>
               </tr>
             ))}

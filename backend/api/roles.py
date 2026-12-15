@@ -4,7 +4,7 @@ from typing import Annotated
 from dependencies import PermissionServiceDep, RoleServiceDep
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
-from model.roles import Role, RoleBase
+from model.roles import ADMIN_ROLE, Role, RoleBase
 from model.users import UserDB
 
 from api.middlewares.protected import protected
@@ -16,6 +16,7 @@ from api.model.roles import (
     GetRolesResponse,
 )
 from api.model.users import GetUsersResponse
+from api.users import role_check
 
 router = APIRouter(tags=["Roles"], dependencies=[Depends(HTTPBearer())])
 
@@ -93,6 +94,7 @@ def add_permission_to_role(
 @router.delete(
     "/role/{role_id}/permission/{permission_id}",
     response_model=GetRoleResponseWithPermissions,
+    dependencies=[Depends(role_check(ADMIN_ROLE))],
 )
 @protected
 def remove_permission_from_role(

@@ -36,6 +36,20 @@ def permission_check(p: str):
     return check
 
 
+def role_check(role_name: str):
+    def check(service: UserServiceDep, me_id: CurrentUserIdDep):
+        me = service.get_user_by_id(me_id)
+        if not me:
+            raise HTTPException(status_code=401, detail="User not logged in")
+
+        if not any(role.name == role_name for role in me.roles):
+            raise HTTPException(
+                status_code=403, detail=f"Missing required role: {role_name}"
+            )
+
+    return check
+
+
 @router.post(
     "/user",
     response_model=CreateUserResponse,

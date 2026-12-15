@@ -4,7 +4,7 @@ from typing import Annotated
 from dependencies import PermissionServiceDep
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
-from model.roles import Permission, PermissionBase
+from model.roles import ADMIN_ROLE, Permission, PermissionBase
 
 from api.middlewares.protected import protected
 from api.model.permissions import (
@@ -14,6 +14,7 @@ from api.model.permissions import (
     GetPermissionResponse,
     GetPermissionsResponse,
 )
+from api.users import role_check
 
 router = APIRouter(tags=["Permissions"], dependencies=[Depends(HTTPBearer())])
 
@@ -70,7 +71,11 @@ def update_permission(
     return res
 
 
-@router.delete("/permission/{permission_id}", response_model=DeletePermissionResponse)
+@router.delete(
+    "/permission/{permission_id}",
+    response_model=DeletePermissionResponse,
+    dependencies=[Depends(role_check(ADMIN_ROLE))],
+)
 @protected
 def delete_permission(
     permission_id: int, service: PermissionServiceDep
