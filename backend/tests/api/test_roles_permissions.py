@@ -86,7 +86,15 @@ def test_only_admin_can_delete_or_remove_permissions(
     assert tester_del.status_code == 403
     assert "ADMIN" in tester_del.json()["detail"]
 
-    # ADMIN sí puede quitar el permiso del rol y eliminarlo
+    # TESTER NO puede eliminar un rol -> 403
+    tester_del_role = client.delete(
+        f"/role/{role_id}",
+        headers=auth_headers_regular,
+    )
+    assert tester_del_role.status_code == 403
+    assert "ADMIN" in tester_del_role.json()["detail"]
+
+    # ADMIN sí puede quitar el permiso del rol, eliminar el permiso y eliminar el rol
     admin_rem = client.delete(
         f"/role/{role_id}/permission/{perm_id}",
         headers=auth_headers,
@@ -102,3 +110,12 @@ def test_only_admin_can_delete_or_remove_permissions(
 
     not_found = client.get(f"/permission/{perm_id}", headers=auth_headers)
     assert not_found.status_code == 404
+
+    admin_del_role = client.delete(
+        f"/role/{role_id}",
+        headers=auth_headers,
+    )
+    assert admin_del_role.status_code == 200
+
+    role_not_found = client.get(f"/role/{role_id}", headers=auth_headers)
+    assert role_not_found.status_code == 404

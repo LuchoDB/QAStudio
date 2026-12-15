@@ -4,9 +4,13 @@ import { Link } from 'react-router-dom'
 import { createRole, deleteRole, getRoles } from '../api/roles'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { useAuth } from '../context/useAuth'
 import { useFetch } from '../hooks/useFetch'
 
 export function RolesPage() {
+  const { user, showAllButtons } = useAuth()
+  const isAdmin =
+    showAllButtons || (user?.roles.some((r) => r.name === 'ADMIN') ?? false)
   const { data: roles, error, loading, reload } = useFetch(getRoles, [])
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -77,10 +81,12 @@ export function RolesPage() {
                 </td>
                 <td className="actions-cell">
                   <Link to={`/roles/${role.id}`}>Ver permisos y usuarios</Link>
-                  <ConfirmButton
-                    label="Borrar"
-                    onConfirm={() => handleDelete(role.id)}
-                  />
+                  {isAdmin && (
+                    <ConfirmButton
+                      label="Borrar"
+                      onConfirm={() => handleDelete(role.id)}
+                    />
+                  )}
                 </td>
               </tr>
             ))}

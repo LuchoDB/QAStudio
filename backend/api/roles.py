@@ -62,7 +62,11 @@ def update_role(role_id: int, req: CreateRoleRequest, service: RoleServiceDep) -
     return res
 
 
-@router.delete("/role/{role_id}", response_model=DeleteRoleResponse)
+@router.delete(
+    "/role/{role_id}",
+    response_model=DeleteRoleResponse,
+    dependencies=[Depends(role_check(ADMIN_ROLE))],
+)
 @protected
 def delete_role(role_id: int, service: RoleServiceDep) -> DeleteRoleResponse:
     if not service.get_role_by_id(role_id):
